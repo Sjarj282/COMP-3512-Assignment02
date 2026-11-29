@@ -71,12 +71,130 @@
 
   <!-- 3. Primary Content Area -->
   <article class="main-product-container hidden">
-    <h2>Browse</h2>
-    <div class="product-grid">
+    <div class="browse-heading">
+      <h2>Browse</h2>
+      <label class="browse-sort" for="browse-sort">
+        <span>Sort</span>
+        <select id="browse-sort" name="sort">
+          <option value="name">Product Name</option>
+          <option value="price-low-high">Price: High to Low</option>
+          <option value="price-high-low">Category</option>
+        </select>
+      </label>
     </div>
-    <button id="prevBtn">Previous</button>
-    <span id="pageInfo"></span>
-    <button id="nxtBtn">Next</button>
+    <div class="browse-layout">
+      <aside class="browse-filters" aria-labelledby="departments-heading">
+        <h3 id="departments-heading">Departments</h3>
+        <form class="browse-filter-form">
+          <details class="browse-filter-group" open>
+            <summary>Name</summary>
+            <label class="visually-hidden" for="name-filter">Product name</label>
+            <input id="name-filter" name="name" type="search" placeholder="Search products">
+          </details>
+
+          <details id="categoryFilter" class="browse-filter-group" open>
+            <summary>Category</summary>
+            <!-- <label class="filter-option">
+              <input type="checkbox" name="category" value="beauty">
+              <span>Beauty</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="fragrances">
+              <span>Fragrances</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="furniture">
+              <span>Furniture</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="groceries">
+              <span>Groceries</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="home-decoration">
+              <span>Home Decoration</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="kitchen-accessories">
+              <span>Kitchen Accessories</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="laptops">
+              <span>Laptops</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="mens-shirts">
+              <span>Mens Shirts</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="mens-shoes">
+              <span>Mens Shoes</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="mens-watches">
+              <span>Mens Watches</span>
+            </label>
+            <label class="filter-option">
+              <input type="checkbox" name="category" value="mobile-accessories">
+              <span>Mobile Accessories</span>
+            </label> -->
+          </details>
+
+          <details id="starRatingContainer"class="browse-filter-group" open>
+            <summary>Rating</summary>
+            <label class="filter-option rating-filter">
+              <input type="checkbox" name="rating" value="1">
+              <span aria-label="1 star">★</span>
+            </label>
+            <label class="filter-option rating-filter">
+              <input type="checkbox" name="rating" value="2">
+              <span aria-label="2 stars">★★</span>
+            </label>
+            <label class="filter-option rating-filter">
+              <input type="checkbox" name="rating" value="3">
+              <span aria-label="3 stars">★★★</span>
+            </label>
+            <label class="filter-option rating-filter">
+              <input type="checkbox" name="rating" value="4">
+              <span aria-label="4 stars">★★★★</span>
+            </label>
+            <label class="filter-option rating-filter">
+              <input type="checkbox" name="rating" value="5">
+              <span aria-label="5 stars">★★★★★</span>
+            </label>
+          </details>
+
+          <details class="browse-filter-group" open>
+            <summary>Price</summary>
+            <label class="price-filter">
+              <span>Under</span>
+              <input name="price-under" type="number" min="0" step="0.01" aria-label="Maximum price">
+            </label>
+            <label class="price-filter">
+              <span>Over</span>
+              <input name="price-over" type="number" min="0" step="0.01" aria-label="Minimum price">
+            </label>
+          </details>
+        </form>
+      </aside>
+
+      <section class="browse-results" aria-label="Products">
+        <div class="browse-results-toolbar">
+          <h3>Results</h3>
+          <button class="clear-all-button" type="button" aria-label="Clear all filters">
+            <span aria-hidden="true">×</span>
+            Clear All
+          </button>
+        </div>
+        <div class="product-grid">
+        </div>
+        <div class="browse-pagination">
+          <button id="prevBtn">Previous</button>
+          <span id="pageInfo"></span>
+          <button id="nxtBtn">Next</button>
+        </div>
+      </section>
+    </div>
   </article>
 
   <!-- Shopping Cart Area -->
