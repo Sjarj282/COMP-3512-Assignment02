@@ -27,6 +27,15 @@ function showPage(pageName) {
    if (pageName === "cart"){
       renderShoppingCart();
    }
+
+   if (pageName === "browse"){
+      initializeFilterOptions();
+
+   }
+
+   if (pageName === "home"){
+      loadRandomProducts();
+   }
 }
 
 // Find all navigation links
@@ -49,19 +58,34 @@ navigationLinks.forEach(link => {
 const homePageContainer = document.querySelector(".homepage-container");
 const homePageContainerGrid = document.querySelector(".homepage-product-grid");
 const productDetail = document.querySelector(".product-detail");
-const shoppingCartPage = document.querySelector(".shopping-cart");
 
 const nextButton = document.querySelector("#nxtBtn");
 const previousButton = document.querySelector("#prevBtn");
 
 
 // Global variable containing the current items stored in the shopping cart.
-const shoppingCart = [];
+const shoppingCart = JSON.parse(localStorage.getItem("shoppingCart")) || [];
+
+// Saves the shoppingCart items 
+function saveShoppingCart(){
+   localStorage.setItem("shoppingCart", JSON.stringify(shoppingCart));
+}
 
 const displayShoppingCartItemNum = document.querySelector(".cart-icon");
 
 // Global variable for the total number of items in the cart.
 let shoppingCartState = 0;
+
+function updateCartBadge(){
+   shoppingCartState = shoppingCart.length;
+   displayShoppingCartItemNum.textContent = shoppingCartState > 0
+      ? String(shoppingCartState)
+      : "";
+   displayShoppingCartItemNum.classList.toggle("hidden", shoppingCartState === 0);
+}
+
+// Restore the cart badge from the saved cart when the page loads.
+updateCartBadge();
 
 // Global variable for the total value of the items in the cart.
 let totalCartValueAmount = 0;
@@ -70,28 +94,14 @@ let totalCartValueAmount = 0;
  * Upon clicking on the button, 
  */
 nextButton.addEventListener("click", () => {
-   const totalPages = Math.ceil(productsArray.length / 21); // Represents the approximate pages necessary to display all products
-   
-   // Removes the next button when the last page has been reached.
-   if (currentPage == (totalPages - 1) ){
-      nextButton.style.display = "none";
-   }
-
+   const totalPages = Math.ceil(displayedProducts.length / productsPerPage); // Represents the approximate pages necessary to display all products
    if (currentPage < totalPages) {
       currentPage++;
       renderPage();
    }
-
 });
 
 previousButton.addEventListener("click", () => {
-   const totalPages = Math.ceil(productsArray.length / 21); // Represents the approximate pages necessary to display all products
-
-   // Displays the next button when NOT on the last page.
-   if (currentPage != (totalPages - 1)) {
-      nextButton.style.display = "inline-block";
-   }
-
    if (currentPage > 1) {
       currentPage--;
       renderPage();
@@ -100,6 +110,8 @@ previousButton.addEventListener("click", () => {
 
 /** Holds product objects created from the JSON data. */
 const productsArray = [];
+const productsPerPage = 21;
+let displayedProducts = productsArray;
 
 // Used for page navigation. 
 let currentPage = 1;
@@ -108,23 +120,65 @@ let currentPage = 1;
  * Video used for reference: https://www.youtube.com/watch?v=fK8VAaqwfog&t=86s
  */
 function renderPage() {
-   const start = (currentPage - 1) * 21; // As the pages moves forward, it increments which will represent the next section of products to be pulled from the Array 
-   const pageProducts = productsArray.slice(start, start + 21); // Copies from the original list but each time the currentPage gets incremented, it grabs the next 21 batch of products from the Array
+   const totalPages = Math.ceil(displayedProducts.length / productsPerPage);
+   currentPage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
+   const start = (currentPage - 1) * productsPerPage;
+   const pageProducts = displayedProducts.slice(start, start + productsPerPage);
 
-   // current children under productGridContainer gets replaced with the next batch of products from the List and rendered onto the page.
    productGridContainer.replaceChildren();
    for (const product of pageProducts) {
       productGridContainer.append(createProductCard(product));
-   };
+   }
+
+   previousButton.disabled = currentPage === 1;
+   nextButton.disabled = currentPage >= totalPages;
+   document.querySelector("#pageInfo").textContent =
+      totalPages > 0 ? `Page ${currentPage} of ${totalPages}` : "Page 0 of 0";
 };
 
+// An event Listener (Even delegation) that deletes a listed product.
+document.querySelector(".cart-items").addEventListener("click", (event) => {
+
+   // check whether the clicked element is a remove button
+   const button = event.target.closest(".remove-cart-item");
+   
+   if (!button){
+      return;
+   }
+
+   // Get the product ID from the button
+   const productId = button.dataset.id;
+
+   // Find the product in the shopping cart
+   const productIndex = shoppingCart.findIndex(product => 
+      String(product.id) === productId
+   );
+
+   // Remove that product from the array
+   if (productIndex !== -1){
+      shoppingCart.splice(productIndex, 1);
+   }
+
+   // Update the displayed shopping cart
+   saveShoppingCart();
+   renderShoppingCart();
+
+   
+});
+
 function renderShoppingCart(){
+   
    const itemLists = document.querySelector(".item-list");
    const shippingMethod = document.querySelector("#shipping-method");
    const shippingRegion = document.querySelector("#shipping-region");
    const checkOutButton = document.querySelector(".checkout-button");
    const noItemsInCart = document.querySelector(".no-items-in-cart");
+   const totalShippingCost = document.querySelector(".shipping-cost");
+   const merchandisePrice = document.querySelector(".total-merchandise-price");
+   const cartTotal = document.querySelector(".cart-total-price");
+   const taxPrice = document.querySelector(".tax-charge");
 
+   updateCartBadge();
    itemLists.replaceChildren();
    // toggles hidden css if shoppingCart has zero items.
    // Disables the buttons.
@@ -133,11 +187,17 @@ function renderShoppingCart(){
    shippingRegion.disabled = shoppingCart.length === 0;
    checkOutButton.disabled = shoppingCart.length === 0;
 
-   if (shoppingCart.length === 0){
-      return;
-   }
+   if (shoppingCart.length === 0) {
+      totalShippingCost.textContent = "$0.00";
+      merchandisePrice.textContent = "$0.00";
+      taxPrice.textContent = "$0.00";
+      cartTotal.textContent = "$0.00";
+
+   return;
+}
 
    let totalcosts = 0;
+
 
    // Render the products from each item in the shopping cart.
    for (const product of shoppingCart){
@@ -146,6 +206,7 @@ function renderShoppingCart(){
       cartItem.classList.add("cart-item");
       const productButton = document.createElement("button");
       productButton.classList.add("remove-cart-item");
+      productButton.dataset.id = product.id;
       productButton.type = "button";
       productButton.ariaLabel = `Remove ${product.title}`;
       productButton.textContent = "−";
@@ -173,14 +234,8 @@ function renderShoppingCart(){
    
 
    // Summary section
-   const totalShippingCost = document.querySelector(".shipping-cost");
-   const merchandisePrice = document.querySelector(".total-merchandise-price");
-   const cartTotal = document.querySelector(".cart-total-price");
-
    let shippingCost = 0;
    const taxRate = 0.05;
-   const taxPrice = document.querySelector(".tax-charge");
-
 
 
    /**
@@ -255,6 +310,7 @@ function renderShoppingCart(){
 
 
    const totalMerchandiseCost = document.querySelector(".total-merchandise-price");
+
    // Converts total cost into a formatted price. 
    // Credit: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat
    totalMerchandiseCost.textContent = `$${new Intl.NumberFormat("en-US", {
@@ -262,8 +318,23 @@ function renderShoppingCart(){
       maximumFractionDigits: 2
    }).format(totalcosts)}`;
 
+   checkOutButton.onclick = () => {
+   // Clear the shopping cart array
+   shoppingCart.length = 0;
+   updateCartBadge();
+   totalMerchandiseCost.textContent = "$0.00";
+   totalShippingCost.textContent = "$0.00";
+   taxPrice.textContent = "$0.00";
+   cartTotal.textContent = "$0.00";
 
+   saveShoppingCart();
+   
+   // Re-render the shopping cart
+   renderShoppingCart();
 
+   showPage("home");
+
+   };
 }
 
 /** Selects the div container of which the product card will be added into. */
@@ -337,7 +408,7 @@ async function main(){
       return response.json();
    })
    .then (data => {
-      // console.log(products);
+      // console.log(data.products);
       createProduct(data.products);
    })
 }
@@ -353,6 +424,7 @@ function createProduct(products){
       // console.log(product);
    }
 };
+
 
 /**
  * A helper function for generating full, half, or blank stars.
@@ -381,11 +453,7 @@ function generateStars(rating){
 main()
    .then(() => {
       renderPage();
-      if (homePageContainerGrid) {
-         loadRandomProducts(); // loads up random products 
-   } else {
-      throw new Error("Homepage product grid was not found.");
-   }
+      loadRandomProducts(); // loads up random products 
       
    })
    .catch(error => console.log("Error loading JSON:", error));
@@ -409,28 +477,21 @@ function addtoShoppingCart(product){
          ...product, quantity: quantityToAdd
       });
    }
+
+
+   saveShoppingCart();
    // The badge counts distinct products, not their selected quantities.
-   shoppingCartState = shoppingCart.length;
+   updateCartBadge();
 
    // recaculates total price
    totalCartValueAmount = Number(
       shoppingCart.reduce((total, item) => total + Number(item.price) * item.quantity, 0).toFixed(2)
    );
 
-    if (shoppingCartState > 0){
-      displayShoppingCartItemNum.classList.remove("hidden");
-      displayShoppingCartItemNum.textContent = shoppingCartState;
-
-
    console.log(shoppingCart, shoppingCartState, totalCartValueAmount);
-
-   }
 
 }
 
-
-
-// LATER CODE FOR OTHER LOGIC
 
 
 /**
@@ -706,6 +767,126 @@ function loadRandomProducts(){
       article.append(imageContainer, details, addToCartButton);
       homePageContainerGrid.append(article);
    }
+}
+
+function formatCategory(category) {
+   return category
+         .split("-") // breaks string into an array of separate words
+         // capitalizes the first letter through each word in the array and grabs the rest of the word starting from the second letter
+         .map(word => word.charAt(0).toUpperCase() + word.slice(1)) 
+         .join(" ");
+}
+
+let selectedCategories = [];
+let selectedRatings = [];
+let selectedProductName = "";
+
+
+
+function filterProducts(){
+
+   // Finds the smallest rating selected by the user
+   const minimumRating = selectedRatings.length > 0 // Used to check whether any ratings are selected. Therefore, if it'll be set to true if the array contains ratings.
+      ? Math.min(...selectedRatings.map(Number)) // if true, find the smallest number array and convert it to a number for later logic.
+      : null; // If not, pass it as null, indicating that the user has not selected any rating.
+
+   // filters the products and assigns true or false based on findings. 
+   displayedProducts = productsArray.filter(product => {
+      const matchesCategory =
+         selectedCategories.length === 0 || // true if no categories have been selected. 
+         selectedCategories.includes(product.category); // True if the selected categories are included in the products
+      
+      // Returns true if any products whose letters match the user input
+      const matchesName = product.title.toLowerCase().includes(selectedProductName);
+
+      // Returns true if no rating has been selected OR if the product's rating is greater than or equal to the smallest rating.
+      const matchesRating =
+         minimumRating === null || Number(product.rating) >= minimumRating;
+
+      // All three conditions must be true 
+      return matchesCategory && matchesName && matchesRating;
+   });
+
+   currentPage = 1;
+   renderPage();
+}
+
+/**
+ * Triggers everytime the browse page opens up. Renders the categories on to the side bar, creates event listeners for each 
+ * input field (name, category, ratings, cost).
+ * @returns Nothing. Meant to prevent the page from duplicating event listeners
+ */
+function initializeFilterOptions(){
+
+   // Collects all separate categories into a list.
+   const categories = new Set (
+      productsArray.map(product => product.category)
+   );
+
+   // Used to prevent the initializeFilterOptions function from setting things up more than once. 
+   // When the page opens the first time, it immediately gets set to true. Therefore, this will prevent eventlisteners from being 
+   // duplicated everytime the page opens (cause its a function that triggers each time it opens).
+   const categoryContainer = document.querySelector("#categoryFilter");
+   if (categoryContainer.dataset.initialized === "true") {
+      return;
+   }
+   categoryContainer.dataset.initialized = "true";
+
+   // This section involves accessing the search input field for filtering the products.
+   const searchInput = document.querySelector("#name-filter");
+
+   // Triggers an event that calls the filter function everytime the input value changes.
+   searchInput.addEventListener("input", () => {
+      selectedProductName = searchInput.value.trim().toLowerCase();
+      // Calls function to filter the selected ratings.
+      filterProducts();
+   });
+
+   // This section involves accessing the rating input fields for filtering the products.
+   const ratingContainer = document.querySelector("#starRatingContainer");
+
+   ratingContainer.addEventListener("change", (event) => {
+      if (event.target.matches("input[name='rating']")) {
+         // This converts an array-like collection such as querySelectorAll to a regular JS array. 
+         // also accepts a second argument (checkbox mapping). It retrieves its values (1, 4.3, etc).
+         selectedRatings = Array.from(
+            ratingContainer.querySelectorAll('input[name="rating"]:checked'), // Selects inputs with name rating and is currently checked.
+            checkbox => checkbox.value
+         );
+         // Calls function to filter the selected ratings.
+         filterProducts();
+      }
+   });
+
+   // This section involves accessing the category input fields for filtering the products.
+   categoryContainer.addEventListener("change", (event) => {
+      // Creates a new JS array based on the categories the user has selected and extracts its values.
+      if (event.target.matches("input[name='category']")) {
+         selectedCategories = Array.from(
+            categoryContainer.querySelectorAll("input[name='category']:checked"),
+            checkbox => checkbox.value
+         );
+         // Calls function to filter the selected ratings.
+         filterProducts();
+      }
+   });
+
+   // Loops over each category item in the array and renders them into the document.
+   for (const category of categories){
+
+      const categoryLabel = document.createElement("label");
+      categoryLabel.classList.add("filter-option");
+      const categoryInput = document.createElement("input");
+      categoryInput.type = "checkbox";
+      categoryInput.name = "category";
+      categoryInput.value = category;
+      const categorySpan = document.createElement("span");
+      categorySpan.textContent = formatCategory(category); // Passes raw category text to format the text (i.e., mens-shirt --> Mens Shirt)
+
+      categoryLabel.append(categoryInput, categorySpan);
+      categoryContainer.appendChild(categoryLabel);
+   }
+
 }
 
 
