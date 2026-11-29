@@ -714,9 +714,6 @@ function directToProductInfoPage(product){
 // everytime the page reloads, display random products.
 function loadRandomProducts(){
    // Verifies if the container element exists
-   if (!homePageContainerGrid) {
-      throw new Error("Homepage product grid was not found.");
-   }
 
    // creates a copied array of the products, shuffling the products index positions inside
    const shuffledProducts = [...productsArray];
@@ -741,7 +738,6 @@ function loadRandomProducts(){
       const productImg = document.createElement("img");
       productImg.src = product.images[0];
       productImg.alt = product.title;
-      productImg.addEventListener("click", () => directToProductInfoPage(product));
       imageContainer.append(productImg);
 
       const details = document.createElement("div");
