@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assignment 1 - Milestone</title>
+  <title>Easy Commerce</title>
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="script.js?v=8"></script>
 </head>
@@ -11,13 +11,15 @@
 
   <!-- 1. Header Section -->
   <header class="nav-bar">
-    <h1>Logo</h1>
+    <a class="easy-commerce-home" href="#" data-page="home" aria-label="Easy Commerce home">
+      <img src="img/Easy Commerce.png" alt="Easy Commerce Logo" class="easy-commerce-logo">
+    </a>
 
     <nav class="navbar">
         <ul>
             <li><a href="#" data-page="home">Home </a></li>
             <li><a href="#"data-page="browse">Browse </a></li>
-            <li><a href="#">About</a></li>
+            <li><a href="#" id="aboutBtn">About</a></li>
             <li class="cart"><a href="#" data-page="cart">Cart<span class="cart-icon hidden"></span></a></li>
         </ul>
     </nav>
@@ -34,7 +36,7 @@
             Big feel-good energy.
           </h1>
           <p>Find your new favorite beauty and fragrance essentials.</p>
-          <a class="shop-button" href="#">Shop the collection</a>
+          <a class="shop-button">Shop the collection</a>
         </div>
         <img src="https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp" alt="Eyeshadow palette with mirror">
 
@@ -73,10 +75,11 @@
       <h2>Browse</h2>
       <label class="browse-sort" for="browse-sort">
         <span>Sort</span>
-        <select id="browse-sort" name="sort">
-          <option value="name">Product Name</option>
-          <option value="price-low-high">Price: High to Low</option>
-          <option value="price-high-low">Category</option>
+        <select id="browseSort" name="sort">
+          <option value="product-name">Product Name</option>
+          <option value="price-high-low">Price: High to Low</option>
+          <option value="price-low-high">Price: Low to High</option>
+          <option value="product-category">Category</option>
         </select>
       </label>
     </div>
@@ -92,50 +95,7 @@
 
           <details id="categoryFilter" class="browse-filter-group" open>
             <summary>Category</summary>
-            <!-- <label class="filter-option">
-              <input type="checkbox" name="category" value="beauty">
-              <span>Beauty</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="fragrances">
-              <span>Fragrances</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="furniture">
-              <span>Furniture</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="groceries">
-              <span>Groceries</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="home-decoration">
-              <span>Home Decoration</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="kitchen-accessories">
-              <span>Kitchen Accessories</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="laptops">
-              <span>Laptops</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="mens-shirts">
-              <span>Mens Shirts</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="mens-shoes">
-              <span>Mens Shoes</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="mens-watches">
-              <span>Mens Watches</span>
-            </label>
-            <label class="filter-option">
-              <input type="checkbox" name="category" value="mobile-accessories">
-              <span>Mobile Accessories</span>
-            </label> -->
+            
           </details>
 
           <details id="starRatingContainer"class="browse-filter-group" open>
@@ -162,7 +122,7 @@
             </label>
           </details>
 
-          <details class="browse-filter-group" open>
+          <details id="priceFilterContainer"class="browse-filter-group" open>
             <summary>Price</summary>
             <label class="price-filter">
               <span>Under</span>
@@ -180,7 +140,7 @@
         <div class="browse-results-toolbar">
           <h3>Results</h3>
           <button class="clear-all-button" type="button" aria-label="Clear all filters">
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true"></span>
             Clear All
           </button>
         </div>
@@ -263,9 +223,9 @@
     <nav class="product-breadcrumb" aria-label="Breadcrumb">
       <a href="#">Home</a>
       <span aria-hidden="true">&gt;</span>
-      <a href="#">Beauty</a>
+      <a class="bread-crumbs-category"href="#">Beauty</a>
       <span aria-hidden="true">&gt;</span>
-      <span>Product Title</span>
+      <span class="bread-crumbs-product-title">Product Title</span>
     </nav>
 
     <!-- Product info gets appended into here -->
@@ -289,6 +249,57 @@
     </div>
   </article>
 
+  <!-- About Pop-up -->
+  <dialog id="aboutPage" aria-labelledby="about-title">
+    <section class="about-card">
+      <header class="about-heading">
+        <div class="about-heading-copy">
+          <p class="about-kicker">ABOUT OUR PROJECT</p>
+          <h1 id="about-title">EASY COMMERCE</h1>
+          <p class="about-tagline">A simple, convenient way to discover products and manage your shopping experience.</p>
+        </div>
+        <button class="close-page" type="button" aria-label="Close About Us page">&times;</button>
+      </header>
+
+      <div class="about-content">
+        <section class="about-description">
+          <h2>What is Easy Commerce?</h2>
+          <p>Easy Commerce is an online shopping platform designed to make browsing, filtering, and purchasing products straightforward. Users can explore different categories, compare products, and manage items in their shopping cart.</p>
+        </section>
+
+        <section class="about-built-with" aria-labelledby="built-with-title">
+          <h2 id="built-with-title">Built with</h2>
+          <ul class="about-tech-list">
+            <li>HTML5</li>
+            <li>CSS3</li>
+            <li>JavaScript</li>
+            <li>JSON</li>
+          </ul>
+        </section>
+
+        <section class="about-team" aria-labelledby="about-team-title">
+          <h2 id="about-team-title">Our Team</h2>
+          <div class="about-team-member">
+            <span class="about-team-icon" aria-hidden="true">&#128100;</span>
+            <div>
+              <h3>Hassan Jarju</h3>
+              <p>Project Developer</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="about-footer">
+        <a href="https://github.com/Sjarj282/COMP-3512-Assignment02">View our source code</a>
+        <a class="about-github-badge" href="https://github.com/Sjarj282/COMP-3512-Assignment02">GitHub</a>
+      </footer>
+
+      <button class="primary-button about-close-form" type="button">Close</button>
+    </section>
+  </dialog>
+
+    <!-- Toaster notification -->
+     <div class="toaster-confirmed" role="status" aria-live="polite">Product successfully added to the cart</div>
     <!-- Homepage footer -->
   <footer class="site-footer">
     <p>&copy; 2026 Easy Commerce</p>

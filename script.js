@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////////////
-//  COMP 3512 --- ASSIGNMENT 01 MILESTONE
+//  COMP 3512 --- ASSIGNMENT 02 ----> EASY COMMERCE
 //  HASSAN JARJU
 ////////////////////////////////////////////////////////////////////////////////////////
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,7 +12,13 @@ const pages = {
    productDetail: document.querySelector(".product-detail"),
 };
 
-// Function to switch pages
+
+
+/**
+ * Used to dynamically change pages without the need to navigate to a completely different HTML page. 
+ * This uses Single Page Application SPA for dynamic changes.
+ * @param {string} pageName - The page the user will be directed to.
+ */
 function showPage(pageName) {
 
    // hide all pages
@@ -23,14 +29,13 @@ function showPage(pageName) {
    // Show the requested page
    pages[pageName].classList.remove("hidden");
 
-   // Run a function when navigating to Cart
+   // Run a function based on where the user navigates to.
    if (pageName === "cart"){
       renderShoppingCart();
    }
 
    if (pageName === "browse"){
       initializeFilterOptions();
-
    }
 
    if (pageName === "home"){
@@ -55,9 +60,22 @@ navigationLinks.forEach(link => {
    })
 })
 
-const homePageContainer = document.querySelector(".homepage-container");
+
 const homePageContainerGrid = document.querySelector(".homepage-product-grid");
-const productDetail = document.querySelector(".product-detail");
+
+// To open up the about page.
+const checkoutAboutPopUp = document.querySelector("#aboutPage"); 
+const checkoutAboutButton = document.querySelector("#aboutBtn");
+checkoutAboutButton.addEventListener("click", () => {
+   checkoutAboutPopUp.showModal();
+});
+
+// Closing the about page
+document.querySelectorAll(".close-page, .about-close-form").forEach(button => {
+   button.addEventListener("click", () => {
+      checkoutAboutPopUp.close();
+   });
+});
 
 const nextButton = document.querySelector("#nxtBtn");
 const previousButton = document.querySelector("#prevBtn");
@@ -76,6 +94,10 @@ const displayShoppingCartItemNum = document.querySelector(".cart-icon");
 // Global variable for the total number of items in the cart.
 let shoppingCartState = 0;
 
+/**
+ * Used to notify the user if a product is in their cart. Displays a pop-up indicator of how many "distinct" products are 
+ * inside their cart.
+ */
 function updateCartBadge(){
    shoppingCartState = shoppingCart.length;
    displayShoppingCartItemNum.textContent = shoppingCartState > 0
@@ -90,9 +112,8 @@ updateCartBadge();
 // Global variable for the total value of the items in the cart.
 let totalCartValueAmount = 0;
 
-/**
- * Upon clicking on the button, 
- */
+
+// For navigating the browse page forward
 nextButton.addEventListener("click", () => {
    const totalPages = Math.ceil(displayedProducts.length / productsPerPage); // Represents the approximate pages necessary to display all products
    if (currentPage < totalPages) {
@@ -101,6 +122,7 @@ nextButton.addEventListener("click", () => {
    }
 });
 
+// For navigating the browse page backwards
 previousButton.addEventListener("click", () => {
    if (currentPage > 1) {
       currentPage--;
@@ -117,21 +139,35 @@ let displayedProducts = productsArray;
 let currentPage = 1;
 
 /**
+ * Displays the products for the current page and updates the pagination controls.
  * Video used for reference: https://www.youtube.com/watch?v=fK8VAaqwfog&t=86s
  */
 function renderPage() {
+   // Calculates the total number of pages needed to display all products.
    const totalPages = Math.ceil(displayedProducts.length / productsPerPage);
+
+   // Makes sure the current page stays within the valid page range.
    currentPage = Math.min(Math.max(currentPage, 1), Math.max(totalPages, 1));
+
+   // Calculates the starting index of the products to display.
    const start = (currentPage - 1) * productsPerPage;
+
+   // Extracts the products that belong to the current page.
    const pageProducts = displayedProducts.slice(start, start + productsPerPage);
 
+   // Clears the existing product cards from the product grid.
    productGridContainer.replaceChildren();
+
+   // Creates and adds a product card for each product on the current page.
    for (const product of pageProducts) {
       productGridContainer.append(createProductCard(product));
    }
 
+   // Disables the previous button when the user is on the first page.
    previousButton.disabled = currentPage === 1;
+   // Disables the next button when the user reaches the last page.
    nextButton.disabled = currentPage >= totalPages;
+   // Updates the page information displayed to the user.
    document.querySelector("#pageInfo").textContent =
       totalPages > 0 ? `Page ${currentPage} of ${totalPages}` : "Page 0 of 0";
 };
@@ -166,6 +202,15 @@ document.querySelector(".cart-items").addEventListener("click", (event) => {
    
 });
 
+/////////////////////////////////////////////////////////////////////////////////////////
+///////                    SHOPPING CART SECTION
+/////////////////////////////////////////////////////////////////////////////////////////
+
+/**
+ * Displays the items inside the shopping cart Array into the HTML.
+ * Enables user to change shipping and country options.
+ * @returns nothing if there are no items inside the shopping cart.
+ */
 function renderShoppingCart(){
    
    const itemLists = document.querySelector(".item-list");
@@ -195,7 +240,7 @@ function renderShoppingCart(){
 
    return;
 }
-
+   // Total cost from product's cost and quantity
    let totalcosts = 0;
 
 
@@ -318,6 +363,7 @@ function renderShoppingCart(){
       maximumFractionDigits: 2
    }).format(totalcosts)}`;
 
+   // clears filled/processed information and directs user back to the homepage.
    checkOutButton.onclick = () => {
    // Clear the shopping cart array
    shoppingCart.length = 0;
@@ -332,13 +378,44 @@ function renderShoppingCart(){
    // Re-render the shopping cart
    renderShoppingCart();
 
+   showToast("Checkout complete! Thank you for your order.");
    showPage("home");
 
    };
 }
 
-/** Selects the div container of which the product card will be added into. */
+/** Selects the div container of which the product card will be added. */
 const productGridContainer = document.querySelector(".product-grid");
+
+// Adds a click event listener to the product grid using event delegation.
+productGridContainer.addEventListener("click", (event) => {
+
+   // Identifies whether the user clicked a product image or an Add to Cart button.
+   const clickedControl = event.target.closest(".product-img, .browse-add-to-cart");
+
+   // Stops execution if the click wasn't on either element or wasn't inside the product grid.
+   if (!clickedControl || !productGridContainer.contains(clickedControl)) {
+      return;
+   }
+
+   // Finds the product card containing hte clicked element.
+   const productCard = clickedControl.closest(".product-card");
+   
+   // Finds the matching product in the products array using its ID.
+   const product = productsArray.find(
+      item => String(item.id) === productCard?.dataset.productId
+   );
+
+   // Checks whether a matching product was found.
+   if (product) {
+      if (clickedControl.matches(".browse-add-to-cart")) {
+         addtoShoppingCart(product, 1);
+         // Otherwise, redirects the user to the product information page.
+      } else {
+         directToProductInfoPage(product);
+      }
+   }
+});
 
 /**
  * Creates a Product instance by copying properties from the product data.
@@ -358,14 +435,12 @@ function Product(product){
 function createProductCard(product){
    const articleElement = document.createElement("article");
    articleElement.classList.add("product-card");
+   articleElement.dataset.productId = String(product.id);
 
    const newImg = document.createElement("img");
-      newImg.classList.add("product-img");
-      newImg.src = product.images[0];
-      newImg.alt = "Product image";
-      newImg.addEventListener("click", () => {
-         alert(`Product ID: ${product.id}`);
-      });
+   newImg.classList.add("product-img");
+   newImg.src = product.images[0];
+   newImg.alt = product.title;
    
    const productFooter = document.createElement("div");
    productFooter.classList.add("product-footer");
@@ -380,11 +455,9 @@ function createProductCard(product){
    productPrice.textContent = "$" + product.price;
    
    const productInfoButton = document.createElement("button");
-   productInfoButton.innerHTML = "+";
-   productInfoButton.classList.add("display-product-info");
-   productInfoButton.addEventListener("click", () => {
-      alert(`Product ID: ${product.id} | Product Title: ${product.title}`);
-   });
+   productInfoButton.type = "button";
+   productInfoButton.textContent = "Add to Cart";
+   productInfoButton.classList.add("browse-add-to-cart");
 
    articleElement.append(newImg);
    articleElement.append(productFooter);
@@ -397,7 +470,9 @@ function createProductCard(product){
 }
 
 
-
+/**
+ * Retrieves the JSON data from the provided link and passes that to the CreateProduct function to push into an Array.
+ */
 async function main(){
    // Starts an HTTP request from the browser to the server hosting your page.
    // fetch returns a "promise": an object representing a result that will be available later.
@@ -414,7 +489,7 @@ async function main(){
 }
 
 /**
- * Loops over data found in data-pretty.json and pushes the first 20 product items into the ProductsArray.
+ * Loops over data found in fetched request and pushes all products into an Array.
  */
 function createProduct(products){
 
@@ -428,7 +503,7 @@ function createProduct(products){
 
 /**
  * A helper function for generating full, half, or blank stars.
- * @param {*} rating 
+ * @param {float} rating - The rating number to be generated. 
  * @returns formatted stars.
  */
 function generateStars(rating){
@@ -436,6 +511,7 @@ function generateStars(rating){
    stars.className = "rating-stars";
    stars.setAttribute("aria-label", `${rating} out of 5 stars`);
 
+   // Loops over stars 1-5. Depending on the rating value, assign either full-half- or empty for the class.
    for (let i = 0; i < 5; i++){
       const star = document.createElement("span");
       star.className =
@@ -450,23 +526,15 @@ function generateStars(rating){
 };
 
 
-main()
-   .then(() => {
-      renderPage();
-      loadRandomProducts(); // loads up random products 
-      
-   })
-   .catch(error => console.log("Error loading JSON:", error));
-
 /**
  * Adds a product to the shopping cart, updates its quantity if it is already there, and recalculates the total number 
  * of items and the total price.
- * @param {} product 
+ * @param {Object} product - The product being added  
  */
-function addtoShoppingCart(product){
+function addtoShoppingCart(product, quantity = Number(product.quantity) || 1){
 
    // add product to shopping cart
-   const quantityToAdd = Number(product.quantity) || 1;
+   const quantityToAdd = quantity;
    const existingItem = shoppingCart.find(item => item.id === product.id);
 
    if (existingItem){
@@ -478,7 +546,7 @@ function addtoShoppingCart(product){
       });
    }
 
-
+   // Saves to the local storage
    saveShoppingCart();
    // The badge counts distinct products, not their selected quantities.
    updateCartBadge();
@@ -488,25 +556,56 @@ function addtoShoppingCart(product){
       shoppingCart.reduce((total, item) => total + Number(item.price) * item.quantity, 0).toFixed(2)
    );
 
-   console.log(shoppingCart, shoppingCartState, totalCartValueAmount);
+   // Displays confirmation message
+   showToast("Product successfully added to the cart");
+   // console.log(shoppingCart, shoppingCartState, totalCartValueAmount);
 
+};
+
+// Used for the showToast function to display a specific message based on a condition.
+let toastTimer;
+
+/**
+ * Used to display a toaster message when the user adds a product to their cart, or completes an order.
+ * @param {} message 
+ */
+function showToast(message){
+   const toast = document.querySelector(".toaster-confirmed");
+   clearTimeout(toastTimer);
+   toast.textContent = message;
+   toast.classList.remove("toast-visible");
+
+   requestAnimationFrame(() => {
+      toast.classList.add("toast-visible");
+   });
+
+   toastTimer = setTimeout(() => {
+      toast.classList.remove("toast-visible");
+   }, 2600);
 }
 
 
+/////////////////////////////////////////////////////////////////////////////////////////
+///////                    PRODUCT INFO PAGE
+/////////////////////////////////////////////////////////////////////////////////////////
 
-/**
+/** 
  * Directs the user to the single product page (what you are currently viewing)
  * Allows the user to read specifications and product reviews
  * Allows the user to add the product to their cart.
- * @param {*} product 
+ * @param {Object} product - The product specifically being displayed on the page.
  */
 function directToProductInfoPage(product){
-   console.log(product);
-   // Replaces the homepage display with the single product detail page.
-   if (homePageContainer){
-      homePageContainer.classList.add("hidden");
-      productDetail.classList.remove("hidden");
-   }
+   // console.log(product);
+   showPage("productDetail");
+
+   const productBreadCrumbCategory = document.querySelector(".bread-crumbs-category");
+   const productBreadCrumbTitle = document.querySelector(".bread-crumbs-product-title");
+
+   productBreadCrumbCategory.textContent = formatCategory(product.category);
+   
+   productBreadCrumbTitle.textContent = product.title;
+ 
    
    // Checks if the main product detail container exists.
    const productDetailMain = document.querySelector(".product-detail-main");
@@ -517,6 +616,7 @@ function directToProductInfoPage(product){
    productDetailMain.replaceChildren();
 
 
+   // Create the necessary elements and css to be rendered
    const productDetailImg = document.createElement("div");
    productDetailImg.classList.add("product-detail-image");
    const productImg = document.createElement("img");
@@ -545,6 +645,8 @@ function directToProductInfoPage(product){
 
    const productTags = document.createElement("div");
    productTags.classList.add("product-tags");
+
+   // Creates and adds tags from product into the HTML. If no tags exist on the product, simply add an empty list.
    for (const tag of Array.isArray(product.tags) ? product.tags : []) {
       const tagPill = document.createElement("span");
       tagPill.classList.add("product-tag");
@@ -595,9 +697,9 @@ function directToProductInfoPage(product){
    // Triggers everytime the input field changes. Assigns product quantity based on selected amount from the specific product. 
    input.addEventListener("change", () => {
       const requestedQuantity = Number(input.value);
-      const quantity = Math.max(1, requestedQuantity || 1); // Make sure the quantity is at least 1 (prevents quantity of 0 or any blank value from being accepted)
+      const quantity = Math.max(1, requestedQuantity || 1); // Make sure the quantity is at least 1 (prevents quantity of 0 or any blank value from being accepted).
       const stock = Number(product.stock);
-      // Ensures that the quantity does not exceed the stock
+      // Ensures that the quantity does not exceed the stock.
       product.quantity = Number.isFinite(stock) && stock > 0
          ? Math.min(quantity, stock)
          : quantity;
@@ -607,6 +709,7 @@ function directToProductInfoPage(product){
    const button = document.createElement("button");
    button.type = "button";
    button.textContent = "Add to Cart";
+   // Adds product to shopping cart.
    button.addEventListener("click", () => addtoShoppingCart(product));
 
    productDetailInfo.appendChild(innerProductDetailDiv);
@@ -625,7 +728,7 @@ function directToProductInfoPage(product){
    productButton.append(quantityLabel, input, button);
    productDetailInfo.appendChild(productButton);
 
-   // Specification Description
+   // Specification Description.
    const specificationsPanel = document.querySelector(".description-panel");
    if (!specificationsPanel) {
       throw new Error("Product specifications panel was not found.");
@@ -709,11 +812,17 @@ function directToProductInfoPage(product){
       }
    }
 
-}
+};
 
-// everytime the page reloads, display random products.
+/**
+ * Used for the homepage. Each time the page is loaded, add 6 random products from the products Array onto the HTML.
+ */
 function loadRandomProducts(){
-   // Verifies if the container element exists
+   
+   const shopButton = document.querySelector(".shop-button");
+   shopButton.onclick = () => {
+      showPage("browse");
+   };
 
    // creates a copied array of the products, shuffling the products index positions inside
    const shuffledProducts = [...productsArray];
@@ -731,6 +840,7 @@ function loadRandomProducts(){
    for (const product of randomProducts) {
       const article = document.createElement("article");
       article.classList.add("homepage-product-card");
+      article.dataset.productId = String(product.id);
 
       const imageContainer = document.createElement("div");
       imageContainer.classList.add("homepage-product-image");
@@ -759,12 +869,56 @@ function loadRandomProducts(){
       const addToCartButton = document.createElement("button");
       addToCartButton.type = "button";
       addToCartButton.textContent = "Add to cart";
+      addToCartButton.classList.add("homepage-add-to-cart");
 
       article.append(imageContainer, details, addToCartButton);
       homePageContainerGrid.append(article);
    }
-}
+};
 
+// An event delegation for the randomly selected products displayed in the home page.
+// Either directs the user to the product information page or adds the product to the cart if the "Add to cart" button has been clicked.
+homePageContainerGrid.addEventListener("click", (event) => {
+   // Searches for the closest element that matches the selector, starting from the clicked element and moving upwards through
+   // its parents. 
+   const clickedControl = event.target.closest("img, .homepage-add-to-cart");
+
+   // Checks for whether the click is valid --> if it's null, the condition becomes true, or if the clicked element
+   // belongs inside homepagecontainergrid. If either condition is true, it stops. 
+   if (!clickedControl || !homePageContainerGrid.contains(clickedControl)) {
+      return;
+   }
+
+   // Find the product cat that contains the clicked image or button.
+   const productCard = clickedControl.closest(".homepage-product-card");
+   // Find the matching product in the products Array using the product ID stored in the HTML
+   const product = productsArray.find(
+      item => String(item.id) === productCard?.dataset.productId
+   );
+
+   // If no matching product was found, stop.
+   if (!product) {
+      return;
+   }
+
+   // If the user clicked the Add to Cart button, add the product with a quantity of 1.
+   if (clickedControl.matches(".homepage-add-to-cart")) {
+   addtoShoppingCart(product, 1);
+   // Otherwise, the user clicked the product image, so open its information page.
+   } else {
+      directToProductInfoPage(product);
+   }
+});
+/////////////////////////////////////////////////////////////////////////////////////////
+///////                    BROWSE SECTION
+/////////////////////////////////////////////////////////////////////////////////////////
+
+
+/**
+ * Used to format the raw category text for a category name.
+ * @param {*} category 
+ * @returns the formatted category name.
+ */
 function formatCategory(category) {
    return category
          .split("-") // breaks string into an array of separate words
@@ -773,11 +927,12 @@ function formatCategory(category) {
          .join(" ");
 }
 
+// Used for the filtering process inside the filterProducts function.
 let selectedCategories = [];
 let selectedRatings = [];
 let selectedProductName = "";
-
-
+let selectedPriceCostUnder = "";
+let selectedPriceCostOver = "";
 
 function filterProducts(){
 
@@ -799,12 +954,61 @@ function filterProducts(){
       const matchesRating =
          minimumRating === null || Number(product.rating) >= minimumRating;
 
-      // All three conditions must be true 
-      return matchesCategory && matchesName && matchesRating;
+      // Returns true if user has no cost over OR if the product's price is greater than or equal to the inputted cost over.
+      const matchesPriceOver = 
+         selectedPriceCostOver === "" ||
+         Number(product.price) >= Number(selectedPriceCostOver);
+
+      // Returns true if user has no cost over OR if the product's price is lower than or equal to the inputted cost under.
+      const matchesPriceUnder = 
+         selectedPriceCostUnder === "" ||
+         Number(product.price) <= selectedPriceCostUnder;
+
+      // Matches all conditions that are true (found specific product(s)) or excludes it from being displayed if a single match is false.
+      return matchesCategory && matchesName && matchesRating && matchesPriceOver && matchesPriceUnder;
    });
 
    currentPage = 1;
    renderPage();
+};
+
+function sortProducts(sortProductsOption){
+
+   if (sortProductsOption === "product-name"){
+      displayedProducts.sort((a, b) => (a.title.localeCompare(b.title)));
+
+   } else if (sortProductsOption === "price-low-high"){
+      displayedProducts.sort((a, b) => Number(a.price) - Number(b.price));
+
+   } else if (sortProductsOption === "price-high-low"){
+      displayedProducts.sort((a, b) => Number(b.price) - Number(a.price));
+
+   } else if (sortProductsOption === "product-category"){
+      displayedProducts.sort((a, b) => a.category.localeCompare(b.category));
+   }
+   
+   currentPage = 1;
+   renderPage();
+
+};
+
+function clearProductFilters(){
+   document.querySelector(".browse-filter-form").reset();
+   
+   // https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent
+   const sortSelect = document.querySelector("#browseSort");
+   sortSelect.value = "product-name";
+   sortSelect.dispatchEvent(new Event("change"));
+
+   
+   selectedCategories = [];
+   selectedRatings = [];
+   selectedProductName = "";
+   selectedPriceCostUnder = "";
+   selectedPriceCostOver = "";
+
+   filterProducts();
+
 }
 
 /**
@@ -883,10 +1087,51 @@ function initializeFilterOptions(){
       categoryContainer.appendChild(categoryLabel);
    }
 
-}
+   // This section involves accessing products whose price is lower or over the inputted value.
+   const priceFilterContainer = document.querySelector("#priceFilterContainer");
+
+   priceFilterContainer.addEventListener("input", (event) => {
+      if (event.target.matches("input[name='price-under']")){
+         selectedPriceCostUnder = event.target.value;
+      }
+
+      if (event.target.matches("input[name='price-over']")){
+         selectedPriceCostOver = event.target.value;
+      };
+      // Calls function to filter the selected pricings.
+      filterProducts();
+   });
+
+   // Sorting products
+   const sortProductContainer = document.querySelector("#browseSort");
+
+   sortProductContainer.addEventListener("change", () => {
+      const sortValue = sortProductContainer.value;
+      
+      sortProducts(sortValue);
+   });
+
+   const clearButton = document.querySelector(".clear-all-button");
+
+   clearButton.addEventListener("click", clearProductFilters);
 
 
+};
 
+
+/**
+ * The beginning of the execution.
+ * Renders the products on the page.
+ * Generates the random products to be displayed in the homepage.
+ * 
+ */
+main()
+   .then(() => {
+      renderPage();
+      loadRandomProducts(); // loads up random products 
+      
+   })
+   .catch(error => console.log("Error loading JSON:", error));
 
 
 });

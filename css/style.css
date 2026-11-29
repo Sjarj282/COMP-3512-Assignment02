@@ -11,8 +11,245 @@ body {
     min-height: 100vh;
 }
 
+dialog#aboutPage {
+    width: min(690px, calc(100vw - 24px));
+    max-width: none;
+    max-height: calc(100vh - 24px);
+    padding: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #141923;
+    box-shadow: 0 18px 60px rgb(0 0 0 / 28%);
+}
 
-/* Navigation CSS*/
+dialog#aboutPage *,
+dialog#aboutPage *::before,
+dialog#aboutPage *::after {
+    box-sizing: border-box;
+}
+
+dialog#aboutPage::backdrop {
+    background: rgb(7 20 40 / 58%);
+}
+
+.about-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.about-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 11px 10px;
+    background: #192f52;
+    color: #ffffff;
+}
+
+.about-heading-copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.about-kicker {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 2px 6px;
+    border: 1px solid #4499e8;
+    border-radius: 12px;
+    color: #d7eaff;
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.about-heading h1 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+.about-tagline {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.close-page {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.about-content {
+    padding: 0 11px;
+}
+
+.about-content h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+}
+
+.about-description,
+.about-built-with,
+.about-team {
+    padding: 16px 0;
+    border-bottom: 1px solid #e6e8ec;
+}
+
+.about-description p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.about-built-with h2,
+.about-team h2 {
+    margin-bottom: 12px;
+}
+
+.about-tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-tech-list li {
+    padding: 3px 7px;
+    border-radius: 12px;
+    background: #e3f0ff;
+    color: #075db2;
+    font-size: 10px;
+}
+
+.about-team-member {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.about-team-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0f1f3;
+    color: #626770;
+    font-size: 14px;
+}
+
+.about-team-member h3,
+.about-team-member p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.about-team-member p {
+    color: #626770;
+}
+
+.toaster-confirmed{
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(300px, calc(100vw - 32px));
+    min-height: 60px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    background-color: green;
+    text-align: center;
+    border-radius: 20px;
+    color: white;
+    font-size: 17px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 300ms ease, transform 300ms ease, visibility 300ms;
+}
+
+.easy-commerce-home {
+    position: absolute;
+    left: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.easy-commerce-logo {
+    display: block;
+    width: 150px;
+    max-width: 24vw;
+    height: auto;
+}
+.toaster-confirmed.toast-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.about-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 11px;
+    padding: 16px 0 10px;
+}
+
+.about-footer a:first-child {
+    color: #526b91;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.about-github-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #d6f4e3;
+    color: #157347;
+    font-size: 10px;
+    text-decoration: none;
+}
+
+.primary-button.about-close-form {
+    align-self: stretch;
+    width: calc(100% - 22px);
+    margin: 10px 11px 0;
+}
+
+.primary-button {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    background: #192f52;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .nav-bar {
     display: flex;
     align-items: center;
@@ -329,6 +566,18 @@ body {
     -webkit-appearance: none;
 }
 
+.browse-add-to-cart {
+    min-height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 2px;
+    background: #d71952;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 .product-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -366,10 +615,6 @@ body {
 }
 
 
-
-
-
-/* HOMEPAGE */
 .homepage-container{
     background-color: #ffffff;
     display: grid;
@@ -449,6 +694,7 @@ body {
     font-size: 11px;
     font-weight: bold;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .promo-side{
